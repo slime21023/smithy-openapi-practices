@@ -1,0 +1,32 @@
+{
+  "version": "1.0",
+  "sources": ["model"],
+  "maven": {
+    "dependencies": [
+      "software.amazon.smithy:smithy-openapi:1.75.0",
+      "software.amazon.smithy:smithy-aws-traits:1.75.0"
+    ]
+  },
+  "projections": {
+    "public": {
+      "transforms": [
+        {
+          "name": "excludeShapesByTrait",
+          "args": { "traits": ["internal"] }
+        },
+        { "name": "removeUnusedShapes" }
+      ]
+    },
+    "internal": {
+      "transforms": []
+    }
+  },
+  "plugins": {
+    "openapi": {
+      "service": "example.products#ProductService",
+      "protocol": "aws.protocols#restJson1",
+      "version": "3.0.2",
+      "useIntegerType": true
+    }
+  }
+}
