@@ -1,53 +1,30 @@
-# Smithy 範例專案
+# 範例專案
 
-每個 `chXX-*` 目錄是獨立的 Smithy 專案，模型在 `model/`，各自有 `smithy-build.json`。第 1、4、5、6 章會產出 OpenAPI；第 7 章使用 `smithy-linters`。
+對應 [README.md](../README.md) 中 P1–P10 設計模式的可執行範例。
 
-| 目錄 | 章節 |
-|---|---|
-| [`ch01-first-model`](ch01-first-model/) | 第一個模型與 OpenAPI |
-| [`ch02-types-constraints`](ch02-types-constraints/) | 型別與限制 |
-| [`ch03-domain-operations`](ch03-domain-operations/) | union、mixin、resource、錯誤 |
-| [`ch04-http-bindings`](ch04-http-bindings/) | HTTP 綁定、分頁、上傳 |
-| [`ch05-docs-openapi`](ch05-docs-openapi/) | 文件與 `@examples` |
-| [`ch06-auth-audiences`](ch06-auth-audiences/) | 認證與 public／internal 投影 |
-| [`ch07-validation`](ch07-validation/) | 驗證規則與 `invalid/` 反例 |
-| [`ch08-evolution`](ch08-evolution/) | Smithy Diff：baseline／compatible／candidate |
+| 目錄 | 說明 | 預期結果 |
+| --- | --- | --- |
+| [`weather-api`](weather-api/) | 完整實作 P1–P10 的 Weather API 模型，產出 OpenAPI 3.1.0 | `smithy validate` / `smithy build` 通過 |
+| [`weather-api-invalid`](weather-api-invalid/) | 故意違反 P10 五條 validator 規則的反例 | `smithy validate` 回報 5 筆 `DANGER` 並失敗 |
 
 ## 版本基線
 
-- Smithy CLI、Maven plugins、linters：`1.75.0`（同一版）
-- OpenAPI：`3.0.2`
+- Smithy CLI、`smithy-openapi`、`smithy-aws-traits`：`1.75.0`
+- OpenAPI：`3.1.0`
 
-升級時先核對 [Smithy CLI releases](https://github.com/smithy-lang/smithy/releases)，再對所有範例重新執行批次驗證。
+## 建置與驗證
 
-## 驗證全部專案
-
-在 repository 根目錄執行 PowerShell：
-
-```powershell
-$examplesRoot = Resolve-Path examples
-Get-ChildItem -Path $examplesRoot -Directory -Filter 'ch*' | ForEach-Object {
-    Push-Location $_.FullName
-    try {
-        smithy validate
-        if ($LASTEXITCODE -ne 0) { throw "validate failed: $($_.Name)" }
-        smithy build
-        if ($LASTEXITCODE -ne 0) { throw "build failed: $($_.Name)" }
-    } finally {
-        Pop-Location
-    }
-}
-```
-
-## 預期失敗的範例
-
-`ch07-validation/invalid/` 預期驗證失敗，不要放進正常來源。在該目錄執行 `smithy validate`，輸出應包含 `MissingOperationDocumentation` 和 `ListOperationWithoutPagination`。
-
-在 `ch08-evolution/` 比較三份模型：
+驗證並產出 OpenAPI 3.1.0 文件（產物位於 `examples/weather-api/build/smithy/source/openapi/Weather.openapi.json`）：
 
 ```sh
-smithy diff --old baseline/model --new compatible/model
-smithy diff --old baseline/model --new candidate/model
+cd examples/weather-api
+smithy validate
+smithy build
 ```
 
-第一條預期通過；第二條因移除 `GetProduct` 而回報不相容變更。
+驗證 P10 守門規則（預期以非零結束碼失敗，並回報 `ErrorMissingHttpError`、`OperationMissingTags`、`OperationMissingDocs`、`OperationMissingHttp`、`WriteOperationMustBeAuthed`）：
+
+```sh
+cd examples/weather-api-invalid
+smithy validate
+```

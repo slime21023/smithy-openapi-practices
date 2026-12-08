@@ -1,0 +1,28 @@
+{
+  "version": "1.0",
+  "sources": ["model"],
+  "maven": {
+    "dependencies": [
+      "software.amazon.smithy:smithy-openapi:1.75.0",
+      "software.amazon.smithy:smithy-aws-traits:1.75.0"
+    ]
+  },
+  "plugins": {
+    "openapi": {
+      "service": "example.weather#Weather",
+      "protocol": "aws.protocols#restJson1",
+      "version": "3.1.0",
+      "tags": true,
+      "supportedTags": ["City", "Forecast", "Meta"],
+      "useJsonName": true,
+      "useIntegerType": true,
+      "jsonAdd": {
+        "/tags": [
+          { "name": "City", "description": "城市資源：查詢、建立與刪除城市。" },
+          { "name": "Forecast", "description": "天氣預報。" },
+          { "name": "Meta", "description": "健康檢查等系統端點。" }
+        ]
+      }
+    }
+  }
+}

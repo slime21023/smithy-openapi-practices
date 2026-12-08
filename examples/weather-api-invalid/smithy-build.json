@@ -1,0 +1,7 @@
+{
+  "version": "1.0",
+  "sources": [
+    "model",
+    "../weather-api/model/validators.smithy"
+  ]
+}
